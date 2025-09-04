@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ทำนายไพ่ทาโรต์ - แม่หมอ IC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Sarabun', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .tarot-card {
+            background: linear-gradient(145deg, #4c1d95, #7c3aed);
+            border: 3px solid #fbbf24;
+            transition: all 0.5s ease;
+            cursor: pointer;
+            position: absolute;
+            width: 80px;
+            height: 120px;
+            opacity: 0;
+            transform: translateY(50px) scale(0.8);
+        }
+        .tarot-card.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        .tarot-card:hover {
+            transform: translateY(-15px) scale(1.1) !important;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+            z-index: 10;
+        }
+        .tarot-card.flipped {
+            background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+            color: #1f2937;
+        }
+        .cards-container {
+            position: relative;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 2rem 0;
+        }
+        @media (min-width: 768px) {
+            .tarot-card {
+                width: 100px;
+                height: 150px;
+            }
+            .cards-container {
+                height: 250px;
+            }
+        }
+        .topic-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .topic-card:hover {
+            transform: translateY(-2px);
+        }
+        .topic-card.selected {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        .mystical-bg {
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f0f23 100%);
+        }
+    </style>
+</head>
+<body class="mystical-bg min-h-screen text-white">
+    <!-- Header -->
+    <div class="gradient-bg py-8">
+        <div class="container mx-auto px-4 text-center">
+            <div class="text-6xl mb-4">🔮</div>
+            <h1 class="text-4xl font-bold mb-2">ทำนายไพ่ทาโรต์</h1>
+            <p class="text-white/80 text-lg">เปิดเผยความลับของอนาคต ด้วยพลังแห่งไพ่ทาโรต์</p>
+            <div class="mt-4 text-yellow-300 text-sm">
+                ⚡ ทดลองฟรี - เลือกได้สูงสุด 2 หัวข้อ ⚡
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-2 md:px-4 py-4 md:py-8 max-w-4xl">
+        <!-- Step 1: Choose Topics -->
+        <div id="topicSelection" class="mb-8">
+            <h2 class="text-xl md:text-2xl font-bold text-center mb-4 md:mb-6 text-yellow-300 px-2">
+                🌟 เลือกเรื่องที่ต้องการทำนาย (สูงสุด 2 เรื่อง) 🌟
+            </h2>
+            <div class="grid grid-cols-2 gap-3 md:gap-4 mb-6">
+                <div class="topic-card bg-white/10 backdrop-blur-sm rounded-lg p-4 md:p-6 text-center border border-white/20" onclick="selectTopic('career')">
+                    <div class="text-3xl md:text-4xl mb-2 md:mb-3">💼</div>
+                    <h3 class="font-semibold text-sm md:text-base">การงาน</h3>
+                    <p class="text-xs md:text-sm text-gray-300 mt-1 md:mt-2">เส้นทางอาชีพ โอกาสใหม่</p>
+                </div>
+                <div class="topic-card bg-white/10 backdrop-blur-sm rounded-lg p-4 md:p-6 text-center border border-white/20" onclick="selectTopic('money')">
+                    <div class="text-3xl md:text-4xl mb-2 md:mb-3">💰</div>
+                    <h3 class="font-semibold text-sm md:text-base">การเงิน</h3>
+                    <p class="text-xs md:text-sm text-gray-300 mt-1 md:mt-2">ความมั่งคั่ง การลงทุน</p>
+                </div>
+                <div class="topic-card bg-white/10 backdrop-blur-sm rounded-lg p-4 md:p-6 text-center border border-white/20" onclick="selectTopic('love')">
+                    <div class="text-3xl md:text-4xl mb-2 md:mb-3">💕</div>
+                    <h3 class="font-semibold text-sm md:text-base">ความรัก</h3>
+                    <p class="text-xs md:text-sm text-gray-300 mt-1 md:mt-2">ความสัมพันธ์ คู่ครอง</p>
+                </div>
+                <div class="topic-card bg-white/10 backdrop-blur-sm rounded-lg p-4 md:p-6 text-center border border-white/20" onclick="selectTopic('health')">
+                    <div class="text-3xl md:text-4xl mb-2 md:mb-3">🏥</div>
+                    <h3 class="font-semibold text-sm md:text-base">สุขภาพ</h3>
+                    <p class="text-xs md:text-sm text-gray-300 mt-1 md:mt-2">ร่างกาย จิตใจ</p>
+                </div>
+            </div>
+            
+            <div id="selectedTopics" class="text-center mb-6">
+                <p class="text-gray-300 mb-2 text-sm md:text-base">หัวข้อที่เลือก:</p>
+                <div id="topicsList" class="flex justify-center flex-wrap gap-2"></div>
+            </div>
+
+            <div class="text-center">
+                <button id="startReading" onclick="startReading()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-3 md:px-8 md:py-3 rounded-lg font-semibold text-sm md:text-base hover:from-purple-700 hover:to-pink-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                    เริ่มทำนาย ✨
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Card Selection -->
+        <div id="cardSelection" class="hidden">
+            <div class="text-center mb-6">
+                <h2 class="text-xl md:text-2xl font-bold text-yellow-300 mb-2">
+                    🃏 เลือกไพ่สำหรับ 🃏
+                </h2>
+                <div class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-2 rounded-full inline-flex items-center text-lg font-semibold">
+                    <span id="currentTopicIcon" class="mr-2"></span>
+                    <span id="currentTopicName"></span>
+                </div>
+            </div>
+            <p class="text-center text-gray-300 mb-6 text-sm md:text-base px-4">
+                ปิดตา ใจเย็น แล้วเลือกไพ่ที่รู้สึกว่าเรียกร้องคุณ
+            </p>
+            
+            <div class="cards-container" id="tarotCards">
+                <!-- Cards will be generated by JavaScript -->
+            </div>
+
+            <div class="text-center">
+                <button onclick="resetReading()" class="bg-gray-600 text-white px-4 py-2 text-sm md:px-6 md:py-2 md:text-base rounded-lg hover:bg-gray-700 transition-colors">
+                    เริ่มใหม่
+                </button>
+            </div>
+        </div>
+
+        <!-- Prediction Results -->
+        <div id="predictionResults" class="hidden">
+            <h2 class="text-xl md:text-2xl font-bold text-center mb-4 md:mb-6 text-yellow-300 px-2">
+                🌟 คำทำนายของคุณ 🌟
+            </h2>
+            <div id="resultContent" class="space-y-4 md:space-y-6">
+                <!-- Results will be generated by JavaScript -->
+            </div>
+            
+            <div class="bg-gradient-to-r from-purple-800/50 to-pink-800/50 rounded-lg p-4 md:p-6 mt-6 md:mt-8 text-center border border-yellow-400/30">
+                <h3 class="text-lg md:text-xl font-bold text-yellow-300 mb-3">🔮 ต้องการคำทำนายที่ละเอียดกว่านี้?</h3>
+                <p class="text-gray-300 mb-4 text-sm md:text-base">
+                    การทำนายฟรีนี้เป็นเพียงภาพรวมเบื้องต้น หากต้องการคำทำนายที่ลึกซึ้งและแม่นยำมากขึ้น
+                </p>
+                <button onclick="bookAppointment()" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-3 md:px-8 md:py-3 rounded-lg font-semibold text-sm md:text-base hover:from-green-600 hover:to-emerald-700 transition-all">
+                    📅 จองคิวดูดวงแบบละเอียด
+                </button>
+            </div>
+
+            <div class="text-center mt-4 md:mt-6">
+                <button onclick="resetReading()" class="bg-purple-600 text-white px-4 py-2 md:px-6 md:py-2 text-sm md:text-base rounded-lg hover:bg-purple-700 transition-colors">
+                    ทำนายใหม่อีกครั้ง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl p-6 md:p-8 max-w-sm md:max-w-md w-full text-center text-gray-800">
+            <div class="text-4xl md:text-6xl mb-4">📅</div>
+            <h3 class="text-xl md:text-2xl font-bold text-purple-600 mb-4">จองคิวดูดวงแบบละเอียด</h3>
+            <p class="text-gray-600 mb-6 text-sm md:text-base">
+                รับคำทำนายที่ลึกซึ้งและแม่นยำจากแม่หมอ IC โดยตรง
+            </p>
+            <div class="space-y-3">
+                <button onclick="goToBooking()" class="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition-colors text-sm md:text-base">
+                    ไปหน้าจองคิว
+                </button>
+                <button onclick="closeBookingModal()" class="w-full bg-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-400 transition-colors text-sm md:text-base">
+                    ปิด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedTopics = [];
+        let currentTopicIndex = 0;
+        let predictions = {};
+        let cardFlipped = false;
+
+        const topics = {
+            career: { name: 'การงาน', icon: '💼' },
+            money: { name: 'การเงิน', icon: '💰' },
+            love: { name: 'ความรัก', icon: '💕' },
+            health: { name: 'สุขภาพ', icon: '🏥' }
+        };
+
+        const tarotPredictions = {
+            career: [
+                "ไพ่แสดงให้เห็นว่าโอกาสทองกำลังจะมาถึงในเส้นทางอาชีพของคุณ ช่วงนี้จะมีการเปลี่ยนแปลงที่สำคัญเกิดขึ้น อาจเป็นการเลื่อนตำแหน่ง การย้ายงาน หรือโอกาสใหม่ที่น่าสนใจ แต่คุณต้องเตรียมตัวให้พร้อมและมีความมั่นใจในตัวเองมากขึ้น อย่าลังเลที่จะแสดงความสามารถที่แท้จริงของคุณออกมา",
+                "พลังงานของความมั่นใจและความเป็นผู้นำกำลังเปล่งออกมาจากตัวคุณอย่างชัดเจน ช่วงนี้เป็นเวลาที่เหมาะสมในการริเริ่มโครงการใหม่หรือนำเสนอไอเดียที่คุณมี คนรอบข้างจะเห็นศักยภาพของคุณและให้การสนับสนุน ความสำเร็จจะมาถึงด้วยความพยายามและการทำงานหนักของคุณเอง",
+                "การทำงานร่วมกับผู้อื่นจะเป็นกุญแจสำคัญที่จะนำพาคุณไปสู่เป้าหมาย ช่วงนี้อย่าพยายามทำทุกอย่างคนเดียว การแบ่งปันความรู้และรับฟังความคิดเห็นจากเพื่อนร่วมงานจะช่วยให้คุณเห็นมุมมองใหม่ๆ ที่อาจนำไปสู่นวัตกรรมหรือวิธีการทำงานที่มีประสิทธิภาพมากขึ้น",
+                "ไพ่เตือนให้คุณระมัดระวังการตัดสินใจที่เร่งรีบเกินไป โดยเฉพาะในเรื่องการเปลี่ยนงานหรือการลงทุนในธุรกิจ ใช้เวลาในการวิเคราะห์และศึกษาข้อมูลให้ครบถ้วนก่อน ความอดทนและการวางแผนที่ดีจะช่วยให้คุณหลีกเลี่ยงความผิดพลาดที่อาจเกิดขึ้นได้",
+                "ทักษะใหม่ที่คุณได้เรียนรู้หรือกำลังจะเรียนรู้จะกลายเป็นจุดแข็งที่สำคัญในอนาคต อย่าหยุดพัฒนาตัวเอง การอัพเดทความรู้และติดตามเทรนด์ใหม่ๆ ในสายงานจะทำให้คุณมีความได้เปรียบเหนือคู่แข่ง และเปิดโอกาสใหม่ๆ ที่คุณอาจไม่เคยคิดมาก่อน"
+            ],
+            money: [
+                "ดวงการเงินของคุณกำลังเข้าสู่ช่วงที่มีเสถียรภาพมากขึ้น รายได้จะค่อยๆ เพิ่มขึ้นอย่างต่อเนื่อง และคุณจะสามารถสะสมเงินได้มากกว่าเดิม แต่ควรเริ่มวางแผนการเงินระยะยาวและหาช่องทางการลงทุนที่เหมาะสม อย่าปล่อยให้เงินนอนเฉยในบัญชีออมทรัพย์เพียงอย่างเดียว",
+                "โอกาสในการลงทุนที่ดีกำลังจะปรากฏขึ้นในไม่ช้า อาจเป็นหุ้น กองทุน อสังหาริมทรัพย์ หรือธุรกิจขนาดเล็ก แต่คุณต้องศึกษาข้อมูลให้ดีและปรึกษาผู้เชี่ยวชาญก่อนตัดสินใจ การลงทุนที่ชาญฉลาดในช่วงนี้จะเป็นรากฐานที่แข็งแกร่งสำหรับความมั่งคั่งในอนาคต",
+                "ไพ่เตือนให้คุณระวังการใช้จ่ายที่ฟุ่มเฟือยหรือไม่จำเป็น โดยเฉพาะการซื้อของที่มีราคาแพงด้วยอารมณ์ชั่ววูบ การทำบัญชีรายรับ-รายจ่ายจะช่วยให้คุณเห็นภาพการเงินที่ชัดเจนขึ้น และสามารถประหยัดเงินไว้สำหรับสิ่งที่สำคัญกว่าได้",
+                "รายได้เสริมจากความสามารถพิเศษหรือทักษะที่คุณมีจะเริ่มเพิ่มขึ้นอย่างเห็นได้ชัด อาจเป็นงานฟรีแลนซ์ การขายของออนไลน์ หรือการสอนสิ่งที่คุณเชี่ยวชาญ อย่าดูถูกรายได้เล็กๆ น้อยๆ เหล่านี้ เพราะเมื่อสะสมแล้วจะกลายเป็นจำนวนที่น่าประทับใจ",
+                "การวางแผนการเงินระยะยาวจะเป็นสิ่งที่คุณต้องให้ความสำคัญมากขึ้น การตั้งเป้าหมายการออม การประกันชีวิต และการเตรียมตัวสำหรับเกษียณอายุ แม้จะดูไกลแต่การเริ่มต้นตั้งแต่วันนี้จะทำให้คุณมีอิสรภาพทางการเงินในอนาคต"
+            ],
+            love: [
+                "ความรักที่แท้จริงและมีความหมายกำลังจะเดินทางเข้ามาในชีวิตของคุณ หากคุณยังโสด ช่วงนี้มีโอกาสพบเจอคนที่ใช่มาก แต่อย่าเร่งรีบ ปล่อยให้ความรู้สึกเติบโตขึ้นอย่างธรรมชาติ คนที่เหมาะสมกับคุณจะเข้าใจและยอมรับในตัวตนที่แท้จริงของคุณ ไม่ต้องแกล้งเป็นคนอื่น",
+                "สำหรับคนที่มีคู่แล้ว ความสัมพันธ์จะเข้าสู่ช่วงที่แน่นแฟ้นและเข้าใจกันมากขึ้น อาจมีการพูดคุยเรื่องอนาคตร่วมกัน การแต่งงาน หรือการมีลูก ความไว้วางใจซึ่งกันและกันจะเป็นรากฐานที่แข็งแกร่งของความสัมพันธ์ ให้เวลากับการสร้างความทรงจำดีๆ ร่วมกัน",
+                "การสื่อสารที่เปิดใจและซื่อสัตย์จะเป็นกุญแจสำคัญในการแก้ไขปัญหาหรือความเข้าใจผิดที่อาจเกิดขึ้น อย่ากลัวที่จะแสดงความรู้สึกที่แท้จริงออกมา การพูดคุยกันอย่างสร้างสรรค์จะทำให้ความสัมพันธ์แข็งแกร่งขึ้น และทั้งคู่จะเข้าใจกันมากขึ้น",
+                "ไพ่แนะนำให้คุณใจเย็นและอย่าเร่งรีบในเรื่องความรัก ความรักที่ยั่งยืนต้องใช้เวลาในการสร้างสรรค์ อย่าเปรียบเทียบความสัมพันธ์ของคุณกับคนอื่น เพราะทุกคู่มีเรื่องราวและจังหวะเวลาที่แตกต่างกัน มุ่งเน้นไปที่การพัฒนาตัวเองและความสัมพันธ์ให้ดีขึ้น",
+                "การให้อภัยและการปล่อยวางจะนำมาซึ่งความสุขและความสงบในใจ หากมีเรื่องราวในอดีตที่ยังค้างคาใจ ช่วงนี้เป็นเวลาที่เหมาะสมในการปิดบทเก่าและเริ่มต้นใหม่ ความรักใหม่จะมีโอกาสเติบโตได้ดีเมื่อใจคุณว่างเปล่าและพร้อมรับสิ่งดีๆ"
+            ],
+            health: [
+                "สุขภาพโดยรวมของคุณกำลังมีแนวโน้มที่ดีขึ้น แต่ต้องให้ความสำคัญกับการดูแลตัวเองอย่างสม่ำเสมอและต่อเนื่อง การตรวจสุขภาพประจำปี การรับประทานอาหารที่มีประโยชน์ และการพักผ่อนให้เพียงพอจะช่วยให้คุณมีสุขภาพที่แข็งแรงในระยะยาว",
+                "การออกกำลังกายจะเป็นสิ่งที่ช่วยเพิ่มพลังงานและความสดชื่นให้กับคุณอย่างมาก ไม่จำเป็นต้องเป็นการออกกำลังกายที่หนักหรือซับซ้อน แค่การเดิน การยืดเส้น หรือการเต้นก็สามารถช่วยปรับปรุงสุขภาพได้ ความสม่ำเสมอสำคัญกว่าความหนัก",
+                "ไพ่เตือนให้คุณระวังเรื่องความเครียดและภาวะจิตใจที่ตึงเครียด ช่วงนี้อาจมีแรงกดดันจากการทำงานหรือปัญหาส่วนตัว การหาเวลาพักผ่อน ทำสิ่งที่ชอบ หรือฝึกสมาธิจะช่วยลดความเครียดและทำให้จิตใจสงบขึ้น",
+                "การเลือกรับประทานอาหารที่มีประโยชน์และหลีกเลี่ยงอาหารที่มีการแปรรูปมากเกินไปจะส่งผลดีต่อสุขภาพของคุณอย่างเห็นได้ชัด เพิ่มผักผลไม้ ลดของหวานและอาหารจานด่วน การดื่มน้ำให้เพียงพอก็เป็นสิ่งสำคัญที่ไม่ควรมองข้าม",
+                "จิตใจที่แจ่มใสและมีความสุขจะส่งผลดีต่อสุขภาพกายอย่างมาก การมีทัศนคติที่ดี การหัวเราะ และการใช้ชีวิตอย่างมีความสุขจะช่วยเสริมสร้างภูมิคุ้มกันและทำให้ร่างกายแข็งแรงขึ้น อย่าลืมหาเวลาทำสิ่งที่ทำให้คุณมีความสุขทุกวัน"
+            ]
+        };
+
+        function selectTopic(topicId) {
+            const topicCard = event.currentTarget;
+            
+            if (selectedTopics.includes(topicId)) {
+                // Remove topic
+                selectedTopics = selectedTopics.filter(t => t !== topicId);
+                topicCard.classList.remove('selected');
+            } else {
+                if (selectedTopics.length >= 2) {
+                    alert('⚠️ คุณสามารถเลือกได้สูงสุด 2 หัวข้อเท่านั้น\n\nหากต้องการทำนายมากกว่านี้ กรุณาจองคิวเพื่อดูแบบละเอียดค่ะ');
+                    return;
+                }
+                selectedTopics.push(topicId);
+                topicCard.classList.add('selected');
+            }
+            
+            updateSelectedTopics();
+        }
+
+        function updateSelectedTopics() {
+            const topicsList = document.getElementById('topicsList');
+            const startButton = document.getElementById('startReading');
+            
+            topicsList.innerHTML = '';
+            
+            if (selectedTopics.length === 0) {
+                topicsList.innerHTML = '<span class="text-gray-500">ยังไม่ได้เลือก</span>';
+                startButton.disabled = true;
+            } else {
+                selectedTopics.forEach(topicId => {
+                    const topic = topics[topicId];
+                    const topicElement = document.createElement('span');
+                    topicElement.className = 'bg-green-500 text-white px-3 py-1 rounded-full text-sm';
+                    topicElement.innerHTML = `${topic.icon} ${topic.name}`;
+                    topicsList.appendChild(topicElement);
+                });
+                startButton.disabled = false;
+            }
+        }
+
+        function startReading() {
+            currentTopicIndex = 0;
+            predictions = {};
+            document.getElementById('topicSelection').classList.add('hidden');
+            document.getElementById('cardSelection').classList.remove('hidden');
+            showCurrentTopic();
+            generateTarotCards();
+        }
+
+        function showCurrentTopic() {
+            const currentTopic = topics[selectedTopics[currentTopicIndex]];
+            document.getElementById('currentTopicIcon').textContent = currentTopic.icon;
+            document.getElementById('currentTopicName').textContent = currentTopic.name;
+        }
+
+        function generateTarotCards() {
+            const cardContainer = document.getElementById('tarotCards');
+            cardContainer.innerHTML = '';
+            cardFlipped = false;
+            
+            // Create cards with curved arrangement
+            for (let i = 0; i < 9; i++) {
+                const card = document.createElement('div');
+                card.className = 'tarot-card rounded-lg text-center text-white flex flex-col items-center justify-center';
+                
+                // Calculate position for curved arrangement
+                const angle = (i - 4) * 15; // -60 to 60 degrees
+                const radius = 120;
+                const x = Math.sin(angle * Math.PI / 180) * radius;
+                const y = Math.cos(angle * Math.PI / 180) * 20;
+                
+                card.style.left = `calc(50% + ${x}px)`;
+                card.style.top = `calc(50% + ${y}px)`;
+                card.style.transform = `translate(-50%, -50%) rotate(${angle}deg) translateY(50px) scale(0.8)`;
+                card.style.zIndex = 9 - Math.abs(i - 4); // Center cards on top
+                
+                card.innerHTML = `
+                    <div class="text-2xl md:text-3xl mb-1">✨</div>
+                    <div class="w-12 h-16 md:w-16 md:h-20 bg-gradient-to-b from-yellow-400 to-orange-500 rounded-lg mb-1 flex items-center justify-center">
+                        <div class="text-white text-sm md:text-lg font-bold">⚜️</div>
+                    </div>
+                    <div class="text-xs font-semibold">TAROT</div>
+                `;
+                card.onclick = () => flipCard(card, i);
+                cardContainer.appendChild(card);
+                
+                // Animate cards appearing with sound effect
+                setTimeout(() => {
+                    playCardSound();
+                    card.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+                    card.classList.add('visible');
+                }, i * 150);
+            }
+        }
+
+        function playCardSound() {
+            // Create card shuffle sound using Web Audio API
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.1);
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+
+        function flipCard(cardElement, cardIndex) {
+            if (cardFlipped) return;
+            
+            // Play flip sound
+            playFlipSound();
+            
+            cardElement.classList.add('flipped');
+            cardFlipped = true;
+            
+            // Animate other cards fading out
+            const allCards = document.querySelectorAll('.tarot-card');
+            allCards.forEach((card, index) => {
+                if (index !== cardIndex) {
+                    card.style.opacity = '0.3';
+                    card.style.transform += ' scale(0.9)';
+                }
+            });
+            
+            // Generate prediction for current topic
+            const currentTopicId = selectedTopics[currentTopicIndex];
+            const topicPredictions = tarotPredictions[currentTopicId];
+            const randomPrediction = topicPredictions[Math.floor(Math.random() * topicPredictions.length)];
+            predictions[currentTopicId] = randomPrediction;
+            
+            setTimeout(() => {
+                currentTopicIndex++;
+                if (currentTopicIndex < selectedTopics.length) {
+                    // Show next topic
+                    showCurrentTopic();
+                    generateTarotCards();
+                } else {
+                    // Show all predictions
+                    showAllPredictions();
+                }
+            }, 1500);
+        }
+
+        function playFlipSound() {
+            // Create card flip sound
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.2);
+            
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.2);
+        }
+
+        function showAllPredictions() {
+            document.getElementById('cardSelection').classList.add('hidden');
+            document.getElementById('predictionResults').classList.remove('hidden');
+            
+            const resultContent = document.getElementById('resultContent');
+            resultContent.innerHTML = '';
+            
+            selectedTopics.forEach(topicId => {
+                const topic = topics[topicId];
+                const prediction = predictions[topicId];
+                
+                const resultCard = document.createElement('div');
+                resultCard.className = 'bg-white/10 backdrop-blur-sm rounded-lg p-4 md:p-6 border border-yellow-400/30';
+                resultCard.innerHTML = `
+                    <div class="flex items-center mb-3 md:mb-4">
+                        <span class="text-2xl md:text-3xl mr-2 md:mr-3">${topic.icon}</span>
+                        <h3 class="text-lg md:text-xl font-bold text-yellow-300">${topic.name}</h3>
+                    </div>
+                    <p class="text-gray-200 leading-relaxed text-sm md:text-base">${prediction}</p>
+                `;
+                resultContent.appendChild(resultCard);
+            });
+        }
+
+        function resetReading() {
+            selectedTopics = [];
+            currentTopicIndex = 0;
+            predictions = {};
+            cardFlipped = false;
+            
+            // Reset UI
+            document.getElementById('topicSelection').classList.remove('hidden');
+            document.getElementById('cardSelection').classList.add('hidden');
+            document.getElementById('predictionResults').classList.add('hidden');
+            
+            // Reset topic selections
+            document.querySelectorAll('.topic-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            updateSelectedTopics();
+        }
+
+        function bookAppointment() {
+            document.getElementById('bookingModal').classList.remove('hidden');
+        }
+
+        function closeBookingModal() {
+            document.getElementById('bookingModal').classList.add('hidden');
+        }
+
+        function goToBooking() {
+            window.open('https://nareeluck789.github.io/test01/', '_blank');
+            closeBookingModal();
+        }
+
+        // Initialize
+        updateSelectedTopics();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'979cb3f656987b5e',t:'MTc1Njk4MDY4OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
